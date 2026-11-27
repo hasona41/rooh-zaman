@@ -297,6 +297,9 @@ main{position:relative;z-index:1;flex:1;display:block}
 .chip b{font-size:12.5px;font-weight:700}
 .chip i{font-style:normal;font-size:10px;color:var(--dim)}
 .chip.reset{color:var(--dim);justify-content:center}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.qsave{grid-template-columns:auto 1fr;align-items:center;gap:10px}
+.qsavestate{font-size:11.5px;color:var(--dim)}
 .line{
   margin:14px 0 0;color:var(--dim);font-size:13px;line-height:1.8;max-width:70ch;
 }
