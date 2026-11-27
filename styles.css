@@ -20,7 +20,7 @@ body{
     radial-gradient(90% 70% at 10% 110%, color-mix(in srgb, var(--acc) 12%, transparent) 0%, transparent 65%),
     linear-gradient(180deg, var(--ink2), var(--ink) 70%);
   color:var(--txt);
-  font-family:Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:"IBM Plex Sans Arabic",Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;
   font-weight:300;
   min-height:100dvh;
   display:flex;
@@ -84,7 +84,7 @@ body.playing .ic-pause{display:block}
 /* ---------- layout ---------- */
 .wrap{
   position:relative;z-index:1;flex:1;min-height:0;
-  display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
   gap:clamp(10px,2vw,28px);
   padding:clamp(12px,2vw,26px) clamp(16px,3vw,38px) 0;
 }
@@ -142,26 +142,26 @@ body.playing .ic-pause{display:block}
 .heart svg{width:14px;height:14px}
 .heart.on{color:var(--gold)}
 .track{
-  position:relative;width:100%;flex:1;min-height:96px;
+  position:relative;width:46px;flex:1;min-height:96px;margin-inline:auto;
   border-radius:12px;cursor:ns-resize;touch-action:none;
-  background:
-    repeating-linear-gradient(to bottom, rgba(255,255,255,.13) 0 1px, transparent 1px 10%),
-    linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.10));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05);
 }
-.track::before,.track::after{
-  position:absolute;inset-inline-start:4px;font-size:8px;color:rgba(255,255,255,.30);
-  content:"";pointer-events:none;
+.track::before{
+  content:"";position:absolute;left:50%;top:3px;bottom:3px;width:5px;transform:translateX(-50%);
+  border-radius:999px;background:rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.35);
+  pointer-events:none;
 }
 .fill{
-  position:absolute;inset-inline:0;bottom:0;border-radius:12px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,transparent),transparent);
-  opacity:.55;
+  position:absolute;left:50%;bottom:3px;width:5px;transform:translateX(-50%);
+  border-radius:999px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 65%,#fff),var(--acc));
+  opacity:.95;box-shadow:0 0 10px color-mix(in srgb,var(--acc) 55%,transparent);
 }
 .thumb{
   position:absolute;left:50%;transform:translate(-50%,50%);
-  width:min(46px,100%);height:9px;border-radius:999px;
-  background:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.5);
+  width:17px;height:17px;border-radius:50%;
+  background:var(--txt);
+  box-shadow:0 1px 6px rgba(0,0,0,.55),0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent);
   pointer-events:none;
 }
 .val{font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.4px}
@@ -187,8 +187,8 @@ body.playing .ic-pause{display:block}
 /* ---------- quran ---------- */
 .quran{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3vw,34px);padding-top:clamp(10px,3vw,34px)}
 .qmark{text-align:center}
-.basmala{font-family:Amiri,serif;font-size:clamp(20px,3vw,30px);color:var(--gold);margin:0 0 10px;opacity:.9}
-.ayah{font-family:Amiri,serif;font-size:clamp(26px,4.4vw,46px);line-height:1.8;margin:0;color:#F3E3C4}
+.basmala{font-family:"Amiri Quran",Amiri,serif;font-size:clamp(20px,3vw,30px);color:var(--gold);margin:0 0 10px;opacity:.9}
+.ayah{font-family:"Amiri Quran",Amiri,serif;font-size:clamp(26px,4.4vw,46px);line-height:1.8;margin:0;color:#F3E3C4}
 .ayahref{margin:10px 0 0;font-size:11px;color:rgba(243,227,196,.55);letter-spacing:2px}
 .qcard{
   width:min(520px,100%);
@@ -220,6 +220,40 @@ body[data-mode="quran"] .stage{display:none}
 body[data-mode="quran"] .mark{color:var(--gold)}
 body[data-mode="quran"] .brandtxt b{color:#F3E3C4}
 
+
+/* ---------- big mode split (quran / sounds) ---------- */
+.modeseg{
+  grid-column:1/-1;position:relative;z-index:1;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.modeseg button{
+  display:flex;align-items:center;gap:14px;
+  padding:13px 18px;border-radius:16px;cursor:pointer;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  color:var(--dim);font-family:inherit;text-align:right;transition:.2s;
+}
+.modeseg button:hover{border-color:var(--line2);color:var(--txt)}
+.modeseg button svg{width:26px;height:26px;flex:0 0 auto}
+.modeseg button .mt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.modeseg button b{font-size:15px;font-weight:500;color:inherit}
+.modeseg button i{font-style:normal;font-size:11px;color:var(--dim);line-height:1.4}
+.modeseg button[aria-selected="true"]{
+  color:var(--txt);
+  border-color:color-mix(in srgb,var(--acc) 60%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 15%,transparent),rgba(255,255,255,.02));
+  box-shadow:0 6px 22px -10px color-mix(in srgb,var(--acc) 65%,transparent);
+}
+.modeseg button[data-mode="quran"][aria-selected="true"]{
+  border-color:color-mix(in srgb,var(--gold) 65%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 14%,transparent),rgba(255,255,255,.02));
+  box-shadow:0 6px 22px -10px color-mix(in srgb,var(--gold) 60%,transparent);
+  color:var(--gold);
+}
+.modeseg button[data-mode="quran"][aria-selected="true"] b{color:var(--txt)}
+html[data-theme="day"] .modeseg button{background:rgba(255,255,255,.55)}
+html[data-theme="day"] .modeseg button[aria-selected="true"]{background:rgba(255,255,255,.85)}
+
 /* ---------- footer ---------- */
 .foot{
   position:relative;z-index:2;
@@ -241,13 +275,22 @@ body[data-mode="quran"] .brandtxt b{color:#F3E3C4}
 
 /* ---------- mobile ---------- */
 @media (max-width:860px){
-  .bar{padding:10px 14px;gap:8px}
+  .bar{padding:10px 12px;gap:6px;flex-wrap:nowrap}
+  .brand{gap:8px;min-width:0}
+  .mark{width:30px;height:30px}
+  .brandtxt b{font-size:18px}
   .brandtxt i{display:none}
-  .tools{gap:6px}
+  .tools{gap:5px;width:auto;order:0;flex:0 0 auto}
   .ib .ibv{display:none}
-  .ib{padding:0 8px}
-  .switch button{padding:6px 10px;font-size:11.5px}
-  .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding:10px 12px 0}
+  .ib{padding:0 7px;height:32px;min-width:32px}
+  .ib svg{width:16px;height:16px}
+  .play{width:36px;height:36px;flex:0 0 auto}
+  .modeseg{grid-template-columns:1fr;gap:8px}
+  .modeseg button{padding:11px 16px;gap:12px}
+  .modeseg button svg{width:23px;height:23px}
+  .modeseg button b{font-size:14px}
+  .wrap{flex:1 0 auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;padding:10px 12px 0}
+  .stage{justify-content:flex-start}
   .rail{flex-direction:row;align-items:center;overflow-x:auto;gap:6px;padding:0 0 8px;scrollbar-width:none}
   .rail::-webkit-scrollbar{display:none}
   .rail button{white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px}
@@ -294,9 +337,9 @@ html[data-theme="day"] .switch button[aria-selected="true"]{background:#14201F;c
 html[data-theme="day"] .rail button[aria-current="true"]{background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px var(--line)}
 html[data-theme="day"] .ghost{color:#14201F;opacity:.07}
 html[data-theme="day"] .fader{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.4))}
-html[data-theme="day"] .track{background:repeating-linear-gradient(to bottom,rgba(20,40,40,.16) 0 1px,transparent 1px 10%),linear-gradient(180deg,rgba(20,40,40,.10),rgba(20,40,40,.03))}
-html[data-theme="day"] .thumb{background:#14201F;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-html[data-theme="day"] .fill{opacity:.8}
+html[data-theme="day"] .track::before{background:rgba(20,40,40,.18);box-shadow:inset 0 1px 2px rgba(20,40,40,.15)}
+html[data-theme="day"] .thumb{background:#14201F;box-shadow:0 1px 5px rgba(0,0,0,.3),0 0 0 4px color-mix(in srgb,var(--acc) 25%,transparent)}
+html[data-theme="day"] .fill{opacity:.9}
 html[data-theme="day"] .hint,html[data-theme="day"] .foot{color:#51615E}
 html[data-theme="day"] .foot b{color:#14201F}
 html[data-theme="day"] .footlinks a:hover{color:#000}
@@ -310,10 +353,7 @@ html[data-theme="day"] .qcard{background:linear-gradient(180deg,rgba(255,255,255
 html[data-theme="day"] .qplay .play{background:#9A7428;color:#fff}
 
 @media (max-width:860px){
-  .bar{flex-wrap:wrap;justify-content:space-between}
-  .tools{width:100%;justify-content:space-between;order:2}
-  .ib{height:34px;min-width:34px}
   .faders{height:auto;grid-auto-rows:auto}
-  .track{flex:0 0 auto;height:84px;min-height:84px}
+  .track{flex:0 0 auto;height:96px;min-height:96px}
   .lbl{min-height:40px}
 }
