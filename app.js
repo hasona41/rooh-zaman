@@ -288,5 +288,16 @@
       markSection('sounds');
     });
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
+    // A newer service worker took over: reload once so nobody stays on a stale cached page.
+    if (navigator.serviceWorker.controller) {
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloaded) return;
+        swReloaded = true;
+        location.reload();
+      });
+    }
+  }
 })();
