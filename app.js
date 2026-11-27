@@ -1,4 +1,4 @@
-/* سَكينة — UI */
+/* روح زمان — UI v4 (single page: Quran first, Sounds below) */
 (() => {
   const KEY = 'roohzaman.v1';
   const $ = (s, r = document) => r.querySelector(s);
@@ -7,7 +7,6 @@
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const state = {
     scene: saved.scene && SCENES.some(s => s.id === saved.scene) ? saved.scene : 'rain',
-    mode: 'quran',
     vals: saved.vals || {},
     favs: saved.favs || [],
     playing: false,
@@ -136,7 +135,7 @@
   function pause() {
     Ambience.suspend(); state.playing = false;
     document.body.classList.remove('playing');
-    $('#playBtn').setAttribute('aria-label', 'تشغيل');
+    $('#playBtn').setAttribute('aria-label', 'تشغيل أصوات الطبيعة');
   }
   $('#playBtn').addEventListener('click', () => { state.playing ? pause() : play(); });
 
@@ -182,18 +181,26 @@
     installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = true;
   });
 
-  /* ---------- mode ---------- */
-  function setMode(mode) {
-    state.mode = mode;
-    document.body.dataset.mode = mode;
-    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.mode === mode)));
-    $('#stage').hidden = mode !== 'nature';
-    $('#quran').hidden = mode !== 'quran';
-    if (mode === 'quran' && state.playing) pause();
+  /* ---------- section navigation (single page) ---------- */
+  const segBtns = Array.from(document.querySelectorAll('[data-goto]'));
+  function markSection(id) {
+    segBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.goto === id)));
   }
-  document.querySelectorAll('[data-mode]').forEach(b => {
-    b.addEventListener('click', () => setMode(b.dataset.mode));
+  segBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      const target = document.getElementById(b.dataset.goto);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      markSection(b.dataset.goto);
+    });
   });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) markSection(en.target.id);
+      });
+    }, { rootMargin: '-30% 0px -55% 0px' });
+    io.observe($('#quran')); io.observe($('#sounds'));
+  }
 
   /* ---------- quran ---------- */
   const qa = $('#qa');
@@ -223,18 +230,46 @@
     else { qa.pause(); qState('متوقف'); }
   });
   qa.addEventListener('waiting', () => qState('بيحمّل…'));
-  qa.addEventListener('playing', () => qState('بيشتغل'));
+  qa.addEventListener('playing', () => { qState('بيشتغل'); if (state.playing) pause(); });
   qa.addEventListener('ended', () => qState('خلصت'));
   qa.addEventListener('error', () => qState('مش قادر يجيب التلاوة'));
+
+  /* ---------- nasheeds (official sources only) ---------- */
+  const nashWrap = $('#nash');
+  const playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 6.2v11.6c0 .9 1 1.5 1.8 1L19 13a1.2 1.2 0 0 0 0-2l-8.8-5.8c-.8-.5-1.8.1-1.8 1z" fill="currentColor"/></svg>';
+  NASHEEDS.forEach(n => {
+    const card = el('div', 'ncard');
+    const face = el('button', 'nface');
+    face.type = 'button';
+    face.setAttribute('aria-label', 'شغّل نشيد ' + n.title);
+    face.innerHTML = `
+      <span class="nicon">${playSvg}</span>
+      <span class="nmeta"><b>${n.title}</b><span>${n.artist}</span><i>${n.srcName}</i></span>`;
+    face.addEventListener('click', () => {
+      if (state.playing) pause();
+      if (!qa.paused) { qa.pause(); qState('متوقف'); }
+      const ifr = document.createElement('iframe');
+      ifr.src = 'https://www.youtube-nocookie.com/embed/' + n.yt + '?autoplay=1&rel=0';
+      ifr.title = n.title + ' — ' + n.artist;
+      ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      ifr.allowFullscreen = true;
+      ifr.loading = 'lazy';
+      card.innerHTML = '';
+      card.appendChild(ifr);
+    });
+    card.appendChild(face);
+    nashWrap.appendChild(card);
+  });
 
   /* ---------- deep link ---------- */
   function fromHash() {
     const m = location.hash.match(/s=([a-z]+),([\d,]+)/);
-    if (!m) return;
-    const sc = sceneOf(m[1]); if (!sc) return;
+    if (!m) return false;
+    const sc = sceneOf(m[1]); if (!sc) return false;
     const vals = m[2].split(',').map(Number).slice(0, 8);
     while (vals.length < 8) vals.push(0);
     state.vals[sc.id] = vals; state.scene = sc.id;
+    return true;
   }
 
   $('#themeBtn').addEventListener('click', () => {
@@ -244,9 +279,14 @@
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = next === 'day' ? '#F6F8F5' : '#0C1416';
   });
 
-  fromHash();
+  const linkedMix = fromHash();
   renderRail(); renderStage();
-  if (/s=/.test(location.hash)) setMode('nature');
-  else setMode('quran');
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (linkedMix) {
+    requestAnimationFrame(() => {
+      const s = $('#sounds');
+      if (s) s.scrollIntoView({ behavior: 'auto', block: 'start' });
+      markSection('sounds');
+    });
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
 })();
