@@ -139,6 +139,13 @@
   }
   $('#playBtn').addEventListener('click', () => { state.playing ? pause() : play(); });
 
+  /* keep the ambience alive: Android suspends the AudioContext on lock/background;
+     resume it whenever we meant to be playing */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.playing && !Ambience.running) Ambience.resume();
+  });
+  setInterval(() => { if (state.playing && !Ambience.running) Ambience.resume(); }, 4000);
+
   /* ---------- timer ---------- */
   let timerLeft = 0, timerInt = null;
   $('#timerBtn').addEventListener('click', () => {
@@ -215,10 +222,54 @@
     return r.server + n + '.mp3';
   }
   function qLoad(autoplay) {
+    recovers = 0; lastPos = 0; recovering = false;
     qa.src = qSrc();
     $('#qNow').textContent = 'سورة ' + SURAHS[Number(surahSel.value) - 1];
     qState('جاهز');
+    qMediaSession();
+    paintSave();
     if (autoplay) qa.play().then(() => qState('بيشتغل')).catch(() => qState('اضغط تشغيل'));
+  }
+  /* lock-screen / notification controls so Android keeps the stream alive */
+  function qMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const r = RECITERS[Number(recSel.value)] || RECITERS[0];
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: 'سورة ' + SURAHS[Number(surahSel.value) - 1],
+        artist: r.name,
+        album: 'روح زمان'
+      });
+      navigator.mediaSession.setActionHandler('play', () => qa.play());
+      navigator.mediaSession.setActionHandler('pause', () => qa.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => { surahSel.value = Math.max(1, Number(surahSel.value) - 1); qLoad(true); });
+      navigator.mediaSession.setActionHandler('nexttrack', () => { surahSel.value = Math.min(114, Number(surahSel.value) + 1); qLoad(true); });
+    } catch (e) {}
+  }
+  /* stall watchdog: if the stream drops, reconnect and continue from the same spot */
+  let lastPos = 0, recovering = false, recovers = 0, stallT = null;
+  function qRecover() {
+    if (recovering || !qa.src || qa.paused || qa.ended) return;
+    if (recovers >= 3) { qState('النت ضعيف — جرّب تاني'); return; }
+    recovering = true; recovers++;
+    const pos = lastPos;
+    qState('النت اتقطع… بنكمل من نفس المكان');
+    clearTimeout(stallT);
+    setTimeout(() => {
+      const onMeta = () => {
+        qa.removeEventListener('loadedmetadata', onMeta);
+        try { qa.currentTime = pos; } catch (e) {}
+        qa.play().catch(() => {});
+        recovering = false;
+      };
+      qa.addEventListener('loadedmetadata', onMeta);
+      qa.src = qSrc();
+      qa.load();
+    }, 1500);
+  }
+  function armStall(ms) {
+    clearTimeout(stallT);
+    stallT = setTimeout(() => { if (!qa.paused && !qa.ended && qa.src) qRecover(); }, ms);
   }
   recSel.addEventListener('change', () => qLoad(!qa.paused));
   surahSel.addEventListener('change', () => qLoad(!qa.paused));
@@ -229,10 +280,57 @@
     if (qa.paused) { qa.play().then(() => qState('بيشتغل')).catch(() => qState('مش قادر يشغّل')); }
     else { qa.pause(); qState('متوقف'); }
   });
-  qa.addEventListener('waiting', () => qState('بيحمّل…'));
-  qa.addEventListener('playing', () => { qState('بيشتغل'); if (state.playing) pause(); });
-  qa.addEventListener('ended', () => qState('خلصت'));
-  qa.addEventListener('error', () => qState('مش قادر يجيب التلاوة'));
+  qa.addEventListener('timeupdate', () => { lastPos = qa.currentTime; });
+  qa.addEventListener('progress', () => clearTimeout(stallT));
+  qa.addEventListener('waiting', () => { qState('بيحمّل…'); armStall(10000); });
+  qa.addEventListener('stalled', () => armStall(8000));
+  qa.addEventListener('playing', () => {
+    qState('بيشتغل'); recovers = 0; clearTimeout(stallT);
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+    if (state.playing) pause();
+  });
+  qa.addEventListener('pause', () => { if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused'; });
+  qa.addEventListener('ended', () => { qState('خلصت'); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none'; });
+  qa.addEventListener('error', () => {
+    if (!qa.src) return;
+    qState('مش قادر يجيب التلاوة');
+    if (lastPos > 0) qRecover();
+  });
+
+  /* offline: save the chosen surah (this reciter) into the media cache */
+  const MEDIA_CACHE = 'roohzaman-media-v1';
+  async function savedHit() {
+    try { const c = await caches.open(MEDIA_CACHE); return await c.match(qSrc()); } catch (e) { return null; }
+  }
+  async function paintSave() {
+    const btn = $('#qSave'), st = $('#qSaveState');
+    if (!btn) return;
+    const hit = await savedHit();
+    btn.classList.toggle('on', !!hit);
+    $('b', btn).textContent = hit ? 'محفوظة عندك — امسحها' : 'احفظ السورة بدون نت';
+    if (st && hit) st.textContent = 'بتشتغل حتى لو النت مقطوع';
+    if (st && !hit) st.textContent = '';
+  }
+  $('#qSave').addEventListener('click', async () => {
+    if (!('caches' in window)) { toast('المتصفح مش بيدعم الحفظ'); return; }
+    const st = $('#qSaveState');
+    try {
+      const c = await caches.open(MEDIA_CACHE);
+      const hit = await c.match(qSrc());
+      if (hit) { await c.delete(qSrc()); paintSave(); toast('اتمسحت من المحفوظات'); return; }
+      st.textContent = 'بيتحمّل للحفظ…';
+      const res = await fetch(qSrc());
+      if (!res.ok) throw new Error('bad');
+      const mb = Number(res.headers.get('content-length') || 0) / 1048576;
+      await c.put(qSrc(), res);
+      paintSave();
+      toast('اتحفظت' + (mb ? ' (' + mb.toFixed(1) + ' ميجا)' : '') + ' — متاحة بدون نت');
+    } catch (e) {
+      if (st) st.textContent = '';
+      toast('مش قادر يحفظ دلوقتي — اتأكد من النت');
+    }
+  });
+  paintSave();
 
   /* ---------- nasheeds (official sources only) ---------- */
   const nashWrap = $('#nash');
@@ -289,7 +387,7 @@
     });
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=4').catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=5').catch(() => {});
     // A newer service worker took over: reload once so nobody stays on a stale cached page.
     if (navigator.serviceWorker.controller) {
       let swReloaded = false;
