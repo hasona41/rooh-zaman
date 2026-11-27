@@ -7,7 +7,7 @@
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const state = {
     scene: saved.scene && SCENES.some(s => s.id === saved.scene) ? saved.scene : 'rain',
-    mode: 'nature',
+    mode: 'quran',
     vals: saved.vals || {},
     favs: saved.favs || [],
     playing: false,
@@ -183,16 +183,16 @@
   });
 
   /* ---------- mode ---------- */
-  document.querySelectorAll('.switch button').forEach(b => {
-    b.addEventListener('click', () => {
-      const mode = b.dataset.mode;
-      state.mode = mode;
-      document.body.dataset.mode = mode;
-      document.querySelectorAll('.switch button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.mode === mode)));
-      $('#stage').hidden = mode !== 'nature';
-      $('#quran').hidden = mode !== 'quran';
-      if (mode === 'quran' && state.playing) pause();
-    });
+  function setMode(mode) {
+    state.mode = mode;
+    document.body.dataset.mode = mode;
+    document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.mode === mode)));
+    $('#stage').hidden = mode !== 'nature';
+    $('#quran').hidden = mode !== 'quran';
+    if (mode === 'quran' && state.playing) pause();
+  }
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
   });
 
   /* ---------- quran ---------- */
@@ -246,6 +246,7 @@
 
   fromHash();
   renderRail(); renderStage();
-  if (/quran/.test(location.hash)) { const b = document.querySelector('.switch button[data-mode="quran"]'); if (b) b.click(); }
+  if (/s=/.test(location.hash)) setMode('nature');
+  else setMode('quran');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
