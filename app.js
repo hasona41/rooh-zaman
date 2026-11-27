@@ -120,6 +120,7 @@
     Ambience.stopScene(state.scene);
     state.scene = id; persist();
     renderRail(); renderStage();
+    if (state.playing) Ambience.prefetch(sceneOf(id).ch.map(c => REC[c[2]]));
   }
 
   /* ---------- transport ---------- */
@@ -131,6 +132,9 @@
     Ambience.unlock(); applyAll();
     state.playing = true; document.body.classList.add('playing');
     $('#playBtn').setAttribute('aria-label', 'إيقاف');
+    setTimeout(() => {
+      if (state.playing && Ambience.blocked) toast('المتصفح مانع الصوت — اضغط تشغيل تاني');
+    }, 900);
   }
   function pause() {
     Ambience.suspend(); state.playing = false;
@@ -142,9 +146,21 @@
   /* keep the ambience alive: Android suspends the AudioContext on lock/background;
      resume it whenever we meant to be playing */
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.playing && !Ambience.running) Ambience.resume();
+    if (!document.hidden && state.playing) Ambience.resume();
   });
   setInterval(() => { if (state.playing && !Ambience.running) Ambience.resume(); }, 4000);
+
+  /* first gesture anywhere unlocks audio (Android Chrome) and warms the scene's sounds */
+  const warm = () => {
+    Ambience.unlock();
+    Ambience.prefetch(sceneOf(state.scene).ch.map(c => REC[c[2]]));
+    window.removeEventListener('pointerdown', warm, true);
+    window.removeEventListener('touchstart', warm, true);
+    window.removeEventListener('keydown', warm, true);
+  };
+  window.addEventListener('pointerdown', warm, true);
+  window.addEventListener('touchstart', warm, true);
+  window.addEventListener('keydown', warm, true);
 
   /* ---------- timer ---------- */
   let timerLeft = 0, timerInt = null;
@@ -387,7 +403,7 @@
     });
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=5').catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=6').catch(() => {});
     // A newer service worker took over: reload once so nobody stays on a stale cached page.
     if (navigator.serviceWorker.controller) {
       let swReloaded = false;
