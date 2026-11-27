@@ -1,5 +1,5 @@
-/* سَكينة — procedural ambience engine (original, no bundled audio files) */
-const Ambience = (() => {
+/* سَكينة — procedural fallback engine (used only if a recording fails to load) */
+const Proc = (() => {
   let ctx = null, master = null, buffers = {};
   const live = new Map();
 
@@ -246,5 +246,195 @@ const Ambience = (() => {
     suspend() { if (ctx) ctx.suspend(); },
     resume() { if (ctx) ctx.resume(); },
     get running() { return !!ctx && ctx.state === 'running'; }
+  };
+})();
+
+/* سَكينة — ambience engine: real CC0 field recordings (base64 bundles), procedural fallback */
+const Ambience = (() => {
+  const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tAwAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAALAAAFMwA3Nzc3Nzc3NzdLS0tLS0tLS0tfX19fX19fX19zc3Nzc3Nzc3OHh4eHh4eHh4ebm5ubm5ubm5uvr6+vr6+vr6/Dw8PDw8PDw8PX19fX19fX19fr6+vr6+vr6+v///////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAQvAAAAAAAABTMXaPuiAAAAAAD/+xDEAAPAAAGkAAAAIAAANIAAAARMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EsQpg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVf/7EMRTg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sSxH0DwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBV//sQxKcDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFX/+xLE0IPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+xDE1gPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EsTVg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7EMTWA8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sSxNWDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//sQxNYDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+  const live = new Map();
+  const blobs = {};
+  const loading = {};
+  const clamp = v => Math.max(0, Math.min(100, Number(v) || 0));
+  const curve = v => Math.pow(clamp(v) / 100, 1.55);
+  let unlocked = false;
+
+  const map = () => window.AMB_BUNDLE || {};
+
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    try { const a = new Audio(SILENT); a.volume = 0.001; a.play().catch(() => {}); } catch (e) {}
+    try { Proc.unlock(); } catch (e) {}
+  }
+
+  /* decode one base64 recording into a blob URL (once) */
+  function blobFor(key) {
+    if (blobs[key]) return blobs[key];
+    const data = window.AMBD && window.AMBD[key];
+    if (!data) return null;
+    const bin = atob(data);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    blobs[key] = URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' }));
+    return blobs[key];
+  }
+
+  function loadBundle(n) {
+    if (loading[n]) return loading[n];
+    loading[n] = new Promise(res => {
+      const s = document.createElement('script');
+      s.src = 'amb/b' + n + '.js?v=6';
+      s.async = true;
+      s.onload = () => res(true);
+      s.onerror = () => res(false);
+      document.head.appendChild(s);
+    });
+    return loading[n];
+  }
+
+  function vol(rec) { return Math.min(1, curve(rec.level) * (rec.recipe.gain || 1)); }
+
+  function fadeTo(el, target, ms) {
+    if (el._fade) cancelAnimationFrame(el._fade);
+    const from = el.volume, t0 = performance.now();
+    const step = t => {
+      const k = Math.min(1, (t - t0) / ms);
+      el.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+      if (k < 1) el._fade = requestAnimationFrame(step);
+    };
+    el._fade = requestAnimationFrame(step);
+  }
+
+  function fallback(key, rec, level) {
+    live.delete(key);
+    if (rec.el) { try { rec.el.pause(); } catch (e) {} }
+    try { Proc.setChannel(key, rec.recipe, level); } catch (e) {}
+  }
+
+  function scheduleShot(key, rec) {
+    const span = rec.recipe.ev || [3, 8];
+    const gap = span[0] + Math.random() * Math.max(0.2, span[1] - span[0]);
+    rec.timers.push(setTimeout(() => {
+      const r = live.get(key);
+      if (!r || r.level <= 0 || !r.el) return;
+      const el = r.el;
+      el.playbackRate = 0.95 + Math.random() * 0.1;
+      try { el.currentTime = 0; } catch (e) {}
+      el.volume = vol(r);
+      el.play().catch(() => {});
+      scheduleShot(key, r);
+    }, gap * 1000));
+  }
+
+  function start(rec, url) {
+    const el = new Audio(url);
+    el.preload = 'auto';
+    el.loop = rec.recipe.mode !== 'shot';
+    el.setAttribute('playsinline', '');
+    rec.el = el;
+    el.addEventListener('error', () => fallback(rec.key, rec, rec.level), { once: true });
+    el.volume = rec.recipe.mode === 'shot' ? vol(rec) : 0;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => {});
+    if (rec.recipe.mode === 'shot') scheduleShot(rec.key, rec);
+    else fadeTo(el, vol(rec), 450);
+  }
+
+  function attach(rec) {
+    const url = blobFor(rec.recipe.src);
+    if (url) { start(rec, url); return; }
+    const n = map()[rec.recipe.src];
+    if (!n) { fallback(rec.key, rec, rec.level); return; }
+    loadBundle(n).then(ok => {
+      if (live.get(rec.key) !== rec || rec.level <= 0) return;
+      const u = ok && blobFor(rec.recipe.src);
+      if (u) start(rec, u);
+      else fallback(rec.key, rec, rec.level);
+    });
+  }
+
+  function setChannel(key, recipe, level) {
+    if (!recipe || !recipe.src) return Proc.setChannel(key, recipe, level);
+    level = clamp(level);
+    let rec = live.get(key);
+    if (level <= 0) {
+      if (!rec) return 0;
+      rec.level = 0;
+      rec.timers.forEach(clearTimeout); rec.timers = [];
+      if (rec.recipe.mode === 'shot') { if (rec.el) { try { rec.el.pause(); } catch (e) {} } live.delete(key); return 0; }
+      if (rec.el) {
+        fadeTo(rec.el, 0, 350);
+        const el = rec.el;
+        setTimeout(() => { const r = live.get(key); if (r === rec && r.level === 0) { try { el.pause(); } catch (e) {} } }, 420);
+      }
+      return 0;
+    }
+    if (!rec) {
+      rec = { key, recipe, level, timers: [], el: null };
+      live.set(key, rec);
+      attach(rec);
+    } else {
+      rec.level = level;
+      if (rec.el) {
+        if (rec.recipe.mode === 'shot') rec.el.volume = vol(rec);
+        else { fadeTo(rec.el, vol(rec), 450); if (rec.el.paused) { const p = rec.el.play(); if (p && p.catch) p.catch(() => {}); } }
+      }
+    }
+    return vol(rec);
+  }
+
+  function stopScene(sceneId) {
+    for (const [key, rec] of [...live.entries()]) {
+      if (!key.startsWith(sceneId + ':')) continue;
+      rec.level = 0;
+      rec.timers.forEach(clearTimeout);
+      const el = rec.el;
+      if (el) { fadeTo(el, 0, 250); setTimeout(() => { try { el.pause(); } catch (e) {} }, 320); }
+      live.delete(key);
+    }
+    try { Proc.stopScene(sceneId); } catch (e) {}
+  }
+
+  /* load the bundles a scene needs, so playback starts instantly and works offline later */
+  function prefetch(recipes) {
+    const m = map();
+    const seen = {};
+    recipes.forEach(r => {
+      if (!r || !r.src) return;
+      if (blobFor(r.src)) return;
+      const n = m[r.src];
+      if (n && !seen[n]) { seen[n] = 1; loadBundle(n); }
+    });
+  }
+
+  function suspend() {
+    live.forEach(rec => { if (rec.el) { try { rec.el.pause(); } catch (e) {} } });
+    try { Proc.suspend(); } catch (e) {}
+  }
+  function resume() {
+    live.forEach(rec => { if (rec.level > 0 && rec.el) { const p = rec.el.play(); if (p && p.catch) p.catch(() => {}); } });
+    try { Proc.resume(); } catch (e) {}
+  }
+
+  return {
+    unlock, setChannel, stopScene, prefetch, suspend, resume,
+    debug() {
+      const out = [];
+      live.forEach((rec, key) => out.push({ key, level: rec.level, paused: rec.el ? rec.el.paused : true,
+        t: rec.el ? Math.round(rec.el.currentTime * 100) / 100 : -1, vol: rec.el ? Math.round(rec.el.volume * 100) / 100 : 0,
+        ready: rec.el ? rec.el.readyState : 0, mode: rec.recipe.mode, src: rec.recipe.src }));
+      return out;
+    },
+    get running() {
+      let on = false;
+      live.forEach(rec => { if (rec.level > 0 && rec.el && !rec.el.paused) on = true; });
+      return on || (() => { try { return Proc.running; } catch (e) { return false; } })();
+    },
+    get blocked() {
+      let b = false;
+      live.forEach(rec => { if (rec.level > 0 && rec.el && rec.el.paused) b = true; });
+      return b;
+    }
   };
 })();
