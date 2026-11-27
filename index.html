@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body data-scene="rain">
 
@@ -89,6 +89,10 @@
         <label for="qVol">الصوت</label>
         <input id="qVol" type="range" min="0" max="100" value="80">
       </div>
+      <div class="qrow qsave">
+        <button class="chip" id="qSave" type="button"><b>احفظ السورة بدون نت</b></button>
+        <span class="qsavestate" id="qSaveState"></span>
+      </div>
     </div>
 
     <div class="nashwrap">
@@ -125,10 +129,10 @@
   <span class="footlinks"><a href="#privacy">الخصوصية</a><a href="#report">بلّغ عن مشكلة</a></span>
 </footer>
 
-<audio id="qa" preload="none"></audio>
+<audio id="qa" preload="auto"></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=4"></script>
-<script src="audio.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="audio.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
