@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0C1416">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("roohzaman.theme")||"night"}catch(e){document.documentElement.dataset.theme="night"}</script>
-<title>روح زمان | أصوات تهدّي البال وقرآن يرتّب القلب</title>
-<meta name="description" content="روح زمان تطبيق مجاني تمزج فيه أصوات الطبيعة بنفسك، وتسمع القرآن الكريم. اظبط كل صوت لحد ما تلاقي الجو اللي يريّحك.">
+<title>روح زمان | قرآن يرتّب القلب وأصوات تهدّي البال</title>
+<meta name="description" content="روح زمان تطبيق مجاني: قرآن كريم بأصوات ١٨١ قارئ، أناشيد من مصادرها الرسمية، وأصوات طبيعة تمزجها بنفسك. اظبط كل صوت لحد ما تلاقي الجو اللي يريّحك.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
-<body data-scene="rain" data-mode="quran">
+<body data-scene="rain">
 
 <header class="bar">
-  <a class="brand" href="#" aria-label="روح زمان">
+  <a class="brand" href="#quran" aria-label="روح زمان">
     <svg viewBox="0 0 48 48" class="mark" aria-hidden="true">
       <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>
       <path d="M12 27c3.2-4.6 6.4-4.6 9.6 0s6.4 4.6 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -44,36 +44,26 @@
     <button class="ib" id="installBtn" type="button" title="ثبّت التطبيق" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 3.6-3.6M12 14 8.4 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 17.5v1.2A1.3 1.3 0 0 0 6.3 20h11.4a1.3 1.3 0 0 0 1.3-1.3v-1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
-    <button class="play" id="playBtn" type="button" aria-label="تشغيل">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>
+    <button class="play" id="playBtn" type="button" aria-label="تشغيل أصوات الطبيعة">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8.4 6.2v11.6c0 .9 1 1.5 1.8 1L19 13a1.2 1.2 0 0 0 0-2l-8.8-5.8c-.8-.5-1.8.1-1.8 1z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><rect x="7" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor"/></svg>
     </button>
   </div>
 </header>
 
-<main class="wrap">
-  <div class="modeseg" role="tablist" aria-label="اختار اللي يناسبك">
-    <button type="button" data-mode="quran" role="tab" aria-selected="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h11.4A1.6 1.6 0 0 1 19 5.4v13.4a1.2 1.2 0 0 1-1.2 1.2H7.4A2.4 2.4 0 0 1 5 17.6V5.2A1.4 1.4 0 0 1 6 3.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 7.6h6.8M8.6 10.6h6.8M8.6 13.6h4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-      <span class="mt"><b>القرآن الكريم</b><i>تلاوة هادية تريّح القلب</i></span>
-    </button>
-    <button type="button" data-mode="nature" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2.5 17c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".5"/><path d="M2.5 7c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".5"/></svg>
-      <span class="mt"><b>أصوات الطبيعة</b><i>امزج المطر والبحر على مزاجك</i></span>
-    </button>
-  </div>
+<nav class="modeseg" aria-label="اختار اللي يناسبك">
+  <button type="button" data-goto="quran" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h11.4A1.6 1.6 0 0 1 19 5.4v13.4a1.2 1.2 0 0 1-1.2 1.2H7.4A2.4 2.4 0 0 1 5 17.6V5.2A1.4 1.4 0 0 1 6 3.8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 7.6h6.8M8.6 10.6h6.8M8.6 13.6h4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    <span class="mt"><b>القرآن الكريم</b><i>١٨١ قارئ وأناشيد هادية</i></span>
+  </button>
+  <button type="button" data-goto="sounds" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2.5 17c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".5"/><path d="M2.5 7c2.2-3.6 4.4-3.6 6.6 0s4.4 3.6 6.6 0 4.4-3.6 6.3 0" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".5"/></svg>
+    <span class="mt"><b>أصوات الطبيعة</b><i>امزج المطر والبحر على مزاجك</i></span>
+  </button>
+</nav>
 
-  <nav class="rail" id="rail" aria-label="المشاهد"></nav>
-
-  <section class="stage" id="stage">
-    <h1 class="ghost" id="ghost" aria-hidden="true">مطر</h1>
-    <div class="faders" id="faders"></div>
-    <div class="presets" id="presets"></div>
-    <p class="line" id="line"></p>
-    <p class="hint">المزيج بيتحفظ لوحده. ارجع تلاقيه زي ما سِبته.</p>
-  </section>
-
-  <section class="quran" id="quran" hidden>
+<main>
+  <section class="quran" id="quran">
     <div class="qmark">
       <p class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
       <p class="ayah">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
@@ -90,8 +80,8 @@
       </div>
       <div class="qplay">
         <button class="play" id="qPlay" type="button" aria-label="تشغيل التلاوة">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8.4 6.2v11.6c0 .9 1 1.5 1.8 1L19 13a1.2 1.2 0 0 0 0-2l-8.8-5.8c-.8-.5-1.8.1-1.8 1z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><rect x="7" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1.2" fill="currentColor"/></svg>
         </button>
         <div class="qmeta"><b id="qNow">اختر سورة</b><span id="qState">جاهز</span></div>
       </div>
@@ -99,6 +89,25 @@
         <label for="qVol">الصوت</label>
         <input id="qVol" type="range" min="0" max="100" value="80">
       </div>
+    </div>
+
+    <div class="nashwrap">
+      <h2 class="nashtitle">أناشيد هادية</h2>
+      <p class="nashsub">من مصادرها الرسمية بس، عشان حقوق المنشدين محفوظة.</p>
+      <div class="nash" id="nash"></div>
+    </div>
+  </section>
+
+  <section class="sounds" id="sounds">
+    <div class="swrap">
+      <nav class="rail" id="rail" aria-label="المشاهد"></nav>
+      <section class="stage" id="stage">
+        <h1 class="ghost" id="ghost" aria-hidden="true">مطر</h1>
+        <div class="faders" id="faders"></div>
+        <div class="presets" id="presets"></div>
+        <p class="line" id="line"></p>
+        <p class="hint">المزيج بيتحفظ لوحده. ارجع تلاقيه زي ما سِبته.</p>
+      </section>
     </div>
   </section>
 </main>
@@ -111,7 +120,6 @@
   </div>
 </section>
 
-
 <footer class="foot">
   <span>صُنع بواسطة <b>م / حسن التميمي</b></span>
   <span class="footlinks"><a href="#privacy">الخصوصية</a><a href="#report">بلّغ عن مشكلة</a></span>
@@ -119,8 +127,8 @@
 
 <audio id="qa" preload="none"></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="data.js"></script>
-<script src="audio.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=4"></script>
+<script src="audio.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
