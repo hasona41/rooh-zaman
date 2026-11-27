@@ -48,7 +48,7 @@ body::after{
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
 .mark{width:38px;height:38px;color:var(--acc);flex:0 0 auto}
 .brandtxt{display:flex;flex-direction:column;line-height:1}
-.brandtxt b{font-family:Amiri,serif;font-size:22px;font-weight:700;letter-spacing:.5px}
+.brandtxt b{font-family:"Aref Ruqaa",Amiri,serif;font-size:22px;font-weight:700;letter-spacing:.5px}
 .brandtxt i{font-style:normal;font-size:8.5px;letter-spacing:3.4px;color:var(--dim);margin-top:4px}
 .tools{display:flex;align-items:center;gap:8px}
 .ib{
@@ -108,7 +108,7 @@ body.playing .ic-pause{display:block}
 .ghost{
   position:absolute;top:-2px;right:0;left:0;
   margin:0;text-align:center;
-  font-family:Amiri,serif;font-weight:700;
+  font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;
   font-size:clamp(64px,11vw,150px);line-height:.9;
   color:#fff;opacity:.075;letter-spacing:.02em;
   pointer-events:none;user-select:none;
@@ -356,4 +356,56 @@ html[data-theme="day"] .qplay .play{background:#9A7428;color:#fff}
   .faders{height:auto;grid-auto-rows:auto}
   .track{flex:0 0 auto;height:96px;min-height:96px}
   .lbl{min-height:40px}
+}
+/* ---------- focus (keyboard / TV remote) ---------- */
+:where(button,[role="slider"],select,input,a):focus-visible{
+  outline:2px solid var(--acc);outline-offset:2px;
+}
+body[data-mode="quran"] :where(button,select,input,a):focus-visible{outline-color:var(--gold)}
+html[data-theme="day"] :where(button,[role="slider"],select,input,a):focus-visible{outline-color:#14201F}
+html[data-theme="day"] body[data-mode="quran"] :where(button,select,input,a):focus-visible{outline-color:#9A7428}
+
+/* ---------- big screens / smart TV ---------- */
+@media (min-width:1500px){
+  .bar{padding:20px 48px}
+  .mark{width:52px;height:52px}
+  .brandtxt b{font-size:30px}
+  .brandtxt i{font-size:11px;letter-spacing:4px}
+  .ib{height:48px;min-width:48px;padding:0 14px}
+  .ib svg{width:22px;height:22px}
+  .ib .ibv{font-size:14px}
+  .play{width:52px;height:52px}
+  .play svg{width:22px;height:22px}
+  .modeseg{gap:16px}
+  .modeseg button{padding:20px 26px;gap:18px;border-radius:20px}
+  .modeseg button svg{width:34px;height:34px}
+  .modeseg button b{font-size:20px}
+  .modeseg button i{font-size:14px}
+  .wrap{grid-template-columns:280px minmax(0,1fr);padding:26px 48px 0}
+  .rail button{font-size:16px;padding:12px 16px}
+  .faders{height:clamp(320px,44vh,560px);gap:16px}
+  .fader{padding:14px 8px 10px}
+  .track{width:56px}
+  .track::before,.fill{width:7px}
+  .thumb{width:22px;height:22px}
+  .val{font-size:13px}
+  .lbl span{font-size:14px}
+  .lbl svg{width:19px;height:19px}
+  .chip b{font-size:15px}
+  .chip i{font-size:12px}
+  .chip{padding:10px 18px}
+  .line{font-size:15px;max-width:80ch}
+  .hint{font-size:13px}
+  .basmala{font-size:36px}
+  .ayah{font-size:60px}
+  .qcard{width:min(680px,100%);padding:26px 30px;gap:16px}
+  .qrow label{font-size:15px;width:70px}
+  .qrow select{font-size:16px;padding:12px 14px}
+  .qmeta b{font-size:17px}
+  .qmeta span{font-size:14px}
+  .about{padding:18px 48px;gap:22px}
+  .about img{width:76px;height:76px}
+  .about b{font-size:17px}
+  .about p{font-size:14.5px;max-width:80ch}
+  .foot{font-size:13px;padding:14px 48px}
 }
