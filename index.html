@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1416">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("roohzaman.theme")||"night"}catch(e){document.documentElement.dataset.theme="night"}</script>
+<title>روح زمان | أصوات تهدّي البال وقرآن يرتّب القلب</title>
+<meta name="description" content="روح زمان تطبيق مجاني تمزج فيه أصوات الطبيعة بنفسك، وتسمع القرآن الكريم. اظبط كل صوت لحد ما تلاقي الجو اللي يريّحك.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-scene="rain" data-mode="nature">
+
+<header class="bar">
+  <a class="brand" href="#" aria-label="روح زمان">
+    <svg viewBox="0 0 48 48" class="mark" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/>
+      <path d="M12 27c3.2-4.6 6.4-4.6 9.6 0s6.4 4.6 9.6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M14 20.5c2.8-4 5.6-4 8.4 0s5.6 4 8.4 0" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>
+    </svg>
+    <span class="brandtxt"><b>روح زمان</b><i>ROOH ZAMAN</i></span>
+  </a>
+
+  <div class="tools">
+    <button class="ib" id="themeBtn" type="button" title="نهار / ليل" aria-label="تبديل الثيم">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-moon"><path d="M20 14a8 8 0 1 1-9.9-9.7A7 7 0 0 0 20 14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-sun"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="ib" id="timerBtn" type="button" title="مؤقت النوم">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18 3.5v3.2M16.4 5.1h3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="ibv" id="timerVal">مؤقت</span>
+    </button>
+    <button class="ib" id="shareBtn" type="button" title="شارك المزيج">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 10.5 15.4 6.6M8.6 13.5l6.8 3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="6.4" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.6" cy="5.6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.6" cy="18.4" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <button class="ib" id="favBtn" type="button" title="احفظ المزيج">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.4-4.6-7.4-9.6A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.4 2.8C19.4 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="ib" id="installBtn" type="button" title="ثبّت التطبيق" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 3.6-3.6M12 14 8.4 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 17.5v1.2A1.3 1.3 0 0 0 6.3 20h11.4a1.3 1.3 0 0 0 1.3-1.3v-1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="play" id="playBtn" type="button" aria-label="تشغيل">
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>
+    </button>
+    <div class="switch" role="tablist" aria-label="الوضع">
+      <button type="button" data-mode="nature" role="tab" aria-selected="true">أصوات</button>
+      <button type="button" data-mode="quran" role="tab" aria-selected="false">القرآن</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="rail" id="rail" aria-label="المشاهد"></nav>
+
+  <section class="stage" id="stage">
+    <h1 class="ghost" id="ghost" aria-hidden="true">مطر</h1>
+    <div class="faders" id="faders"></div>
+    <div class="presets" id="presets"></div>
+    <p class="line" id="line"></p>
+    <p class="hint">المزيج بيتحفظ لوحده. ارجع تلاقيه زي ما سِبته.</p>
+  </section>
+
+  <section class="quran" id="quran" hidden>
+    <div class="qmark">
+      <p class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+      <p class="ayah">أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ</p>
+      <p class="ayahref">الرعد · ٢٨</p>
+    </div>
+    <div class="qcard">
+      <div class="qrow">
+        <label for="reciter">القارئ</label>
+        <select id="reciter"></select>
+      </div>
+      <div class="qrow">
+        <label for="surah">السورة</label>
+        <select id="surah"></select>
+      </div>
+      <div class="qplay">
+        <button class="play" id="qPlay" type="button" aria-label="تشغيل التلاوة">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-play"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="ic-pause"><path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg>
+        </button>
+        <div class="qmeta"><b id="qNow">اختر سورة</b><span id="qState">جاهز</span></div>
+      </div>
+      <div class="qrow">
+        <label for="qVol">الصوت</label>
+        <input id="qVol" type="range" min="0" max="100" value="80">
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="about" id="about">
+  <img src="photo.webp" alt="م / حسن التميمي" width="96" height="96" loading="lazy">
+  <div>
+    <b>م / حسن التميمي</b>
+    <p>مهندس كهرباء، ومهتم بالبرمجة. عملت روح زمان عشان يبقى فيه مكان هادي تفتحه وقت الشغل أو الدراسة أو قبل النوم.</p>
+  </div>
+</section>
+
+
+<footer class="foot">
+  <span>صُنع بواسطة <b>م / حسن التميمي</b></span>
+  <span class="footlinks"><a href="#privacy">الخصوصية</a><a href="#report">بلّغ عن مشكلة</a></span>
+</footer>
+
+<audio id="qa" preload="none"></audio>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
