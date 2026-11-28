@@ -129,12 +129,21 @@
     sc.ch.forEach(([, , rec], i) => Ambience.setChannel(sc.id + ':' + i, REC[rec], vals[i]));
   }
   function play() {
+    const sc = sceneOf(state.scene), vals = valsOf(sc.id);
+    /* an empty mix is silence: start from the scene's signature preset so the
+       play button always makes sound, even on a first visit with no mix set */
+    if (!vals.some(v => v > 0)) {
+      sc.presets[0][1].forEach((v, i) => { vals[i] = v; });
+      persist(); renderStage();
+      toast('شغّلت مزيج ' + sc.presets[0][0]);
+    }
     Ambience.unlock(); applyAll();
     state.playing = true; document.body.classList.add('playing');
     $('#playBtn').setAttribute('aria-label', 'إيقاف');
+    setTimeout(() => { if (state.playing && Ambience.blocked) Ambience.resume(); }, 500);
     setTimeout(() => {
       if (state.playing && Ambience.blocked) toast('المتصفح مانع الصوت — اضغط تشغيل تاني');
-    }, 900);
+    }, 1500);
   }
   function pause() {
     Ambience.suspend(); state.playing = false;
@@ -153,6 +162,7 @@
   /* first gesture anywhere unlocks audio (Android Chrome) and warms the scene's sounds */
   const warm = () => {
     Ambience.unlock();
+    if (state.playing) Ambience.resume();
     Ambience.prefetch(sceneOf(state.scene).ch.map(c => REC[c[2]]));
     window.removeEventListener('pointerdown', warm, true);
     window.removeEventListener('touchstart', warm, true);
@@ -403,7 +413,7 @@
     });
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=6').catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=7').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     // A newer service worker took over: reload once so nobody stays on a stale cached page.
     if (navigator.serviceWorker.controller) {
       let swReloaded = false;
