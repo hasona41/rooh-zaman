@@ -1,6 +1,6 @@
-const CACHE = 'roohzaman-v7';
+const CACHE = 'roohzaman-v8';
 const MEDIA = 'roohzaman-media-v1';
-const SHELL = ['./', 'index.html', 'styles.css?v=7', 'app.js?v=7', 'audio.js?v=7', 'data.js?v=7', 'icon.svg', 'photo.webp', 'manifest.webmanifest'];
+const SHELL = ['./', 'index.html', 'styles.css?v=8', 'app.js?v=8', 'audio.js?v=8', 'data.js?v=8', 'icon.svg', 'photo.webp', 'manifest.webmanifest'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
