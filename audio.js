@@ -284,7 +284,7 @@ const Ambience = (() => {
     if (loading[n]) return loading[n];
     loading[n] = new Promise(res => {
       const s = document.createElement('script');
-      s.src = 'amb/b' + n + '.js?v=6';
+      s.src = 'amb/b' + n + '.js?v=8';
       s.async = true;
       s.onload = () => res(true);
       s.onerror = () => res(false);
@@ -432,9 +432,13 @@ const Ambience = (() => {
       return on || (() => { try { return Proc.running; } catch (e) { return false; } })();
     },
     get blocked() {
-      let b = false;
-      live.forEach(rec => { if (rec.level > 0 && rec.el && rec.el.paused) b = true; });
-      return b;
+      /* only "blocked" when nothing at all is playing: one-shots rest between
+         strikes by design, and they must not raise a false warning */
+      let any = false, playing = false;
+      live.forEach(rec => {
+        if (rec.level > 0 && rec.el) { any = true; if (!rec.el.paused) playing = true; }
+      });
+      return any && !playing;
     }
   };
 })();
