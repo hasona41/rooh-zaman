@@ -73,6 +73,7 @@
       const put = v => {
         vals[i] = v; paint(v); persist();
         if (state.playing) Ambience.setChannel(sc.id + ':' + i, REC[rec], v);
+        else if (v > 0) beginPlaying();   /* touching a fader starts the sound */
       };
       const fromY = y => {
         const r = track.getBoundingClientRect();
@@ -113,17 +114,26 @@
     persist();
     renderStage();
     if (state.playing) sc.ch.forEach(([, , rec], i) => Ambience.setChannel(sc.id + ':' + i, REC[rec], vals[i]));
+    else if (vals.some(v => v > 0)) beginPlaying();
   }
 
   function goScene(id) {
     if (id === state.scene) return;
     Ambience.stopScene(state.scene);
     state.scene = id; persist();
+    const sc = sceneOf(id), vals = valsOf(id);
+    /* an untouched scene opens on its signature preset, never on silence */
+    if (!vals.some(v => v > 0)) { sc.presets[0][1].forEach((v, i) => { vals[i] = v; }); persist(); }
     renderRail(); renderStage();
-    if (state.playing) Ambience.prefetch(sceneOf(id).ch.map(c => REC[c[2]]));
+    if (state.playing) { Ambience.prefetch(sc.ch.map(c => REC[c[2]])); applyAll(); }
   }
 
   /* ---------- transport ---------- */
+  function beginPlaying() {
+    Ambience.unlock(); applyAll();
+    state.playing = true; document.body.classList.add('playing');
+    $('#playBtn').setAttribute('aria-label', 'إيقاف');
+  }
   function applyAll() {
     const sc = sceneOf(state.scene), vals = valsOf(sc.id);
     sc.ch.forEach(([, , rec], i) => Ambience.setChannel(sc.id + ':' + i, REC[rec], vals[i]));
@@ -137,9 +147,7 @@
       persist(); renderStage();
       toast('شغّلت مزيج ' + sc.presets[0][0]);
     }
-    Ambience.unlock(); applyAll();
-    state.playing = true; document.body.classList.add('playing');
-    $('#playBtn').setAttribute('aria-label', 'إيقاف');
+    beginPlaying();
     setTimeout(() => { if (state.playing && Ambience.blocked) Ambience.resume(); }, 500);
     setTimeout(() => {
       if (state.playing && Ambience.blocked) toast('المتصفح مانع الصوت — اضغط تشغيل تاني');
@@ -413,7 +421,7 @@
     });
   }
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=8').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=9').then(reg => { reg.update().catch(() => {}); }).catch(() => {});
     // A newer service worker took over: reload once so nobody stays on a stale cached page.
     if (navigator.serviceWorker.controller) {
       let swReloaded = false;
