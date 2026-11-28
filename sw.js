@@ -1,6 +1,6 @@
-const CACHE = 'roohzaman-v6';
+const CACHE = 'roohzaman-v7';
 const MEDIA = 'roohzaman-media-v1';
-const SHELL = ['./', 'index.html', 'styles.css?v=6', 'app.js?v=6', 'audio.js?v=6', 'data.js?v=6', 'icon.svg', 'photo.webp', 'manifest.webmanifest'];
+const SHELL = ['./', 'index.html', 'styles.css?v=7', 'app.js?v=7', 'audio.js?v=7', 'data.js?v=7', 'icon.svg', 'photo.webp', 'manifest.webmanifest'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin === location.origin && /\/amb\//.test(url.pathname)) {
     /* scene recordings: cache-first so they play instantly and work offline */
-    e.respondWith(caches.open(CACHE).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => {
+    e.respondWith(caches.open(MEDIA).then(c => c.match(e.request, { ignoreSearch: true }).then(hit => {
       if (hit) return rangedFrom(hit, e.request);
       return fetch(e.request).then(res => {
         if (res.ok) { const copy = res.clone(); c.put(e.request, copy).catch(() => {}); }
